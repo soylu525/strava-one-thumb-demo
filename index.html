@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Strava Vertical Loop Enhanced</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#111}
+.phone{width:min(430px,100vw);height:100vh;margin:auto;background:#fff;overflow:hidden;position:relative;touch-action:none}
+.slides{height:100%;display:flex;flex-direction:column;transition:transform .52s cubic-bezier(.16,1,.3,1);will-change:transform}
+.screen{height:100%;padding:54px 24px 28px;position:relative;overflow:hidden;transform-origin:center center;will-change:transform,opacity;flex:0 0 100%}
+.orange{background:radial-gradient(circle at 50% 25%,#ff943d 0,#ff5a00 42%,#e33600 100%);color:#fff}
+.white{background:#f7f7f7;color:#111}
+.top{position:absolute;top:16px;left:22px;right:22px;display:flex;justify-content:space-between;font-weight:700;font-size:15px;z-index:5}
+.brand{font-size:38px;font-weight:900;letter-spacing:-1.8px;margin-top:10px}
+.bell{font-size:29px}
+.menu-wrap{position:absolute;left:24px;right:24px;bottom:88px;height:62vh;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.menu-btn{border:0;width:100%;min-height:84px;border-radius:30px;color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;gap:16px;padding:18px 22px;text-align:left;box-shadow:0 14px 26px rgba(0,0,0,.13);background:rgba(255,120,40,.96)}
+.menu-btn:active,.big-start:active,.save:active{transform:scale(.97)}
+.menu-btn.primary{background:#fff;color:#111;min-height:112px}
+.menu-btn:nth-child(2){background:rgba(255,185,115,.92)}
+.menu-btn:nth-child(4){background:rgba(225,57,0,.98)}
+.micon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:28px;flex:0 0 58px}
+.primary .micon{background:#ff5a00;color:#fff}
+.menu-btn small{display:block;font-size:13px;font-weight:600;opacity:.78;margin-top:3px}
+.bottomhint{position:absolute;left:0;right:0;bottom:28px;text-align:center;color:#fff;font-size:13px;opacity:.92}
+.dots{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:10}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.42);transition:.2s}
+.dot.active{background:#fff;transform:scale(1.35)}
+.phone.lightdots .dot{background:rgba(255,90,0,.22)}
+.phone.lightdots .dot.active{background:#ff5a00}
+.header{margin:-10px -24px 20px;padding:16px 20px;background:#ff5a00;color:#fff;display:flex;gap:12px;align-items:center;font-weight:800;box-shadow:0 6px 18px rgba(255,90,0,.25)}
+.back{font-size:24px}.title{font-size:18px}
+.task-card{background:#fff3ec;border:1px solid #ffd4bd;border-radius:18px;padding:16px;margin-bottom:18px}
+.task-card b{color:#e43a00}.task-card p{font-size:14px;color:#555;margin-top:6px;line-height:1.35}
+.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.record-hero{text-align:center;margin-top:20px}
+.activity-pill{display:inline-flex;background:#fff;border-radius:999px;padding:10px 16px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.08);color:#ff5a00}
+.big-start{width:148px;height:148px;border-radius:50%;background:#ff5a00;color:white;border:9px solid #ffd8c6;margin:30px auto 18px;display:grid;place-items:center;font-size:48px;font-weight:900;box-shadow:0 16px 36px rgba(255,90,0,.35)}
+.activity-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:18px}
+.type{background:#fff;border-radius:16px;padding:14px 8px;text-align:center;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.07)}
+.type span{display:block;font-size:24px;margin-bottom:5px}
+.record-time{text-align:center;font-size:50px;font-weight:900;margin:28px 0 22px;letter-spacing:-1px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.metric{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.metric small{display:block;color:#777;margin-bottom:8px;font-weight:800;font-size:11px}.metric b{font-size:28px}
+.stop{width:90px;height:90px;border-radius:50%;background:#ff5a00;color:#fff;margin:34px auto 12px;display:grid;place-items:center;font-size:36px;box-shadow:0 16px 30px rgba(255,90,0,.28)}
+.listitem{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #eee}.listitem:last-child{border-bottom:0}
+.mini-map{width:66px;height:66px;border-radius:14px;background:linear-gradient(135deg,#e7f1ea,#f7e4d4);position:relative;overflow:hidden}
+.mini-map:after{content:"";position:absolute;left:18px;top:8px;width:31px;height:48px;border:3px solid #ff5a00;border-radius:50%;transform:rotate(20deg)}
+.itemtext{flex:1}.itemtext b{display:block;margin-bottom:4px}.itemtext span{font-size:13px;color:#666}.chev{color:#999;font-size:24px}
+.route-card{background:#fff;border-radius:22px;overflow:hidden;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.map{height:156px;background:linear-gradient(135deg,#d9eadf,#f5dec8);position:relative;overflow:hidden}
+.map:before{content:"";position:absolute;left:-30px;right:-30px;top:55px;height:18px;background:rgba(255,255,255,.7);transform:rotate(-12deg)}
+.map:after{content:"";position:absolute;left:96px;top:22px;width:110px;height:105px;border:5px solid #ff5a00;border-radius:45%;transform:rotate(18deg)}
+.pin{position:absolute;width:22px;height:22px;border-radius:50% 50% 50% 0;background:#ff5a00;transform:rotate(-45deg);left:205px;top:70px;z-index:2}.pin:after{content:"";position:absolute;width:8px;height:8px;background:#fff;border-radius:50%;left:7px;top:7px}
+.route-info{padding:15px 17px;display:flex;justify-content:space-between;gap:12px;align-items:center}.route-info span{font-size:13px;color:#666}
+.save{background:#ff5a00;color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:800}
+.profile{text-align:center;padding-top:20px}.avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(#72b7e6,#70d66b);border:5px solid #fff;box-shadow:0 8px 22px rgba(0,0,0,.15)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:22px 0}.stats div{background:#fff;border-radius:14px;padding:14px 4px;box-shadow:0 4px 16px rgba(0,0,0,.06)}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:#666}
+.menurow{background:#fff;padding:18px;border-radius:16px;margin:10px 0;display:flex;justify-content:space-between;box-shadow:0 4px 16px rgba(0,0,0,.06);font-weight:700}
+.swipe-label{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);font-size:12px;color:#777;background:rgba(255,255,255,.9);padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.06);white-space:nowrap}
+.flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.85);background:rgba(0,0,0,.78);color:#fff;border-radius:18px;padding:14px 18px;z-index:30;opacity:0;pointer-events:none;transition:.25s;font-weight:800}.flash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+.screen::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:1px;background:rgba(0,0,0,.06)}
+.dragging .slides{transition:none}
+.dragging .screen{transition:none}
+</style>
+</head>
+<body><div class="phone" id="phone"><div class="slides" id="slides">
+
+<section class="screen orange"><div class="top"><span>9:41</span><span>⌁ Wi-Fi ▭</span></div><div style="display:flex;justify-content:space-between;align-items:center"><div class="brand">STRAVA</div><div class="bell">♧</div></div>
+<div class="menu-wrap">
+<button class="menu-btn primary" onclick="goTo(1)"><div class="micon">▶</div><div>Kayıt Başlat<small>Tek parmakla hızlı başlat</small></div></button>
+<button class="menu-btn" onclick="goTo(3)"><div class="micon">⌁</div><div>Aktivite Geçmişi<small>Son aktiviteleri gör</small></div></button>
+<button class="menu-btn" onclick="goTo(4)"><div class="micon">⌖</div><div>Rotalar<small>Yakındaki/saved rotalar</small></div></button>
+<button class="menu-btn" onclick="goTo(5)"><div class="micon">●</div><div>Profil<small>İstatistikler ve ayarlar</small></div></button>
+</div><div class="bottomhint">Yukarı/aşağı kaydır veya menüye dokun</div></section>
+
+<section class="screen white"><div class="header"><span class="back">←</span><span class="title">Kayıt Başlat</span></div><div class="task-card"><b>Kullanıcı Testi Görevi 1</b><p>Koşu aktivitesini başlat. Başlatma butonunun başparmakla erişilebilirliği test edilir.</p></div><div class="record-hero"><div class="activity-pill">🏃 Koşu seçili</div><button class="big-start" onclick="goTo(2)">▶</button><h2>Aktiviteyi Başlat</h2><p style="color:#666;margin-top:6px">Tek dokunuşla kayıt ekranına geçer.</p></div><div class="activity-types"><div class="type"><span>🏃</span>Koşu</div><div class="type"><span>🚴</span>Bisiklet</div><div class="type"><span>🚶</span>Yürüyüş</div></div><div class="swipe-label">Yukarı kaydır: aktif kayıt ekranı</div></section>
+
+<section class="screen white"><div class="header"><span class="back">←</span><span class="title">Aktif Kayıt</span></div><div class="record-time" id="timer">00:00:12</div><div class="metrics"><div class="metric"><small>MESAFE (KM)</small><b id="dist">0,04</b></div><div class="metric"><small>PACE (/KM)</small><b>6:10</b></div><div class="metric"><small>KALORİ</small><b id="cal">8</b></div><div class="metric"><small>KALP ATIŞI</small><b>142</b></div></div><div class="stop" onclick="flash('Kayıt durduruldu')">■</div><div style="text-align:center;font-weight:800">Kaydı Bitir</div><div class="swipe-label">Yukarı kaydır: aktivite geçmişi</div></section>
+
+<section class="screen white"><div class="header"><span class="back">←</span><span class="title">Aktivite Geçmişi</span></div><div class="task-card"><b>Kullanıcı Testi Görevi 2</b><p>En son koşu aktivitesini bul. Liste tasarımının hızlı anlaşılabilirliği ölçülür.</p></div><div class="card"><div class="listitem"><div class="mini-map"></div><div class="itemtext"><b>Sabah Koşusu</b><span>5,21 km · 32:18 · Bugün</span></div><div class="chev">›</div></div><div class="listitem"><div class="mini-map"></div><div class="itemtext"><b>Bisiklet Turu</b><span>28,4 km · 1:15:32 · Dün</span></div><div class="chev">›</div></div><div class="listitem"><div class="mini-map"></div><div class="itemtext"><b>Yürüyüş</b><span>6,12 km · 1:02:11 · 2 gün önce</span></div><div class="chev">›</div></div></div><div class="swipe-label">Yukarı kaydır: rotalar</div></section>
+
+<section class="screen white"><div class="header"><span class="back">←</span><span class="title">Rotalar</span></div><div class="task-card"><b>Kullanıcı Testi Görevi 3</b><p>Koşuya başlamadan uygun bir rota seç. Harita kartlarının anlaşılabilirliği test edilir.</p></div><div class="route-card"><div class="map"><div class="pin"></div></div><div class="route-info"><div><b>Şehir Turu</b><br><span>10,2 km · 120 m yükselti · Popüler</span></div><button class="save" onclick="flash('Rota seçildi')">Seç</button></div></div><div class="route-card"><div class="map"><div class="pin" style="left:150px;top:48px"></div></div><div class="route-info"><div><b>Park Rotası</b><br><span>5,3 km · 50 m yükselti · Kolay</span></div><button class="save" onclick="flash('Rota seçildi')">Seç</button></div></div><div class="swipe-label">Yukarı kaydır: profil</div></section>
+
+<section class="screen white"><div class="header"><span class="back">←</span><span class="title">Profil</span></div><div class="task-card"><b>Kullanıcı Testi Görevi 4</b><p>Profilde aktivite sayısını bul. Bilgilerin tek ekranda okunabilirliği test edilir.</p></div><div class="profile"><div class="avatar"></div><h2>Ahmet Y.</h2><p style="color:#666">İstanbul, Türkiye</p><div class="stats"><div><b>127</b><span>Aktivite</span></div><div><b>782</b><span>Takipçi</span></div><div><b>156</b><span>Takip</span></div></div></div><div class="menurow"><span>Meydan Okumalar</span><b>›</b></div><div class="menurow"><span>Ayarlar</span><b>›</b></div><div class="swipe-label">Yukarı kaydır: ana menü</div></section>
+
+</div><div class="dots" id="dots"></div><div class="flash" id="flash"></div></div>
+
+
+<script>
+const slides=document.getElementById("slides"),dots=document.getElementById("dots"),phone=document.getElementById("phone");
+const screens=[...document.querySelectorAll(".screen")];
+const total=screens.length;
+let current=0,startY=0,startX=0,currentTranslate=0,startTranslate=0,isDragging=false,locked=false,seconds=12,lastY=0,lastTime=0,velocity=0;
+
+for(let i=0;i<total;i++){
+  let d=document.createElement("div");
+  d.className="dot"+(i===0?" active":"");
+  dots.appendChild(d);
+}
+
+function vh(){return phone.clientHeight}
+function fixScreenHeights(){
+  const h=phone.clientHeight;
+  screens.forEach(s=>s.style.height=h+"px");
+}
+function setTranslate(px, animate=true){
+  slides.style.transition = animate ? "transform .52s cubic-bezier(.16,1,.3,1)" : "none";
+  slides.style.transform=`translateY(${px}px)`;
+  currentTranslate=px;
+  updateScreenDepth(px);
+}
+function indexToTranslate(i){return Math.round(-i*vh())}
+function updateDots(){
+  [...dots.children].forEach((d,i)=>d.classList.toggle("active",i===current));
+  phone.classList.toggle("lightdots",current!==0);
+}
+function updateScreenDepth(px){
+  const h=vh();
+  screens.forEach((s,i)=>{
+    const center = i*h + px;
+    const distance = Math.min(Math.abs(center)/h, 1);
+    const scale = 1 - distance*0.035;
+    const opacity = 1 - distance*0.18;
+    s.style.transform=`scale(${scale})`;
+    s.style.opacity=opacity;
+  });
+}
+function snapTo(i){
+  current=(i+total)%total;
+  // loop illusion: if from last to first or first to last, still snap cleanly
+  setTranslate(indexToTranslate(current), true);
+  updateDots();
+}
+function goTo(i){
+  current=i;
+  setTranslate(indexToTranslate(current), true);
+  updateDots();
+}
+function nearestIndex(px){
+  return Math.round(-px/vh());
+}
+function next(){snapTo(current+1)}
+function prev(){snapTo(current-1)}
+function step(dir){if(locked)return;locked=true;dir>0?next():prev();setTimeout(()=>locked=false,530)}
+function flash(txt){
+  const f=document.getElementById("flash");
+  f.textContent=txt;
+  f.classList.add("show");
+  setTimeout(()=>f.classList.remove("show"),900);
+}
+
+function startDrag(y,x){
+  isDragging=true;
+  phone.classList.add("dragging");
+  startY=y; startX=x;
+  lastY=y; lastTime=Date.now(); velocity=0;
+  startTranslate=indexToTranslate(current);
+  setTranslate(startTranslate,false);
+}
+function moveDrag(y,x){
+  if(!isDragging)return;
+  const dy=y-startY;
+  const dx=x-startX;
+  if(Math.abs(dx)>Math.abs(dy)*1.4)return;
+  const now=Date.now();
+  velocity=(y-lastY)/Math.max(now-lastTime,1);
+  lastY=y; lastTime=now;
+
+  // resistance at boundaries, but allow loop by dragging beyond first/last
+  let target=startTranslate+dy;
+  if(current===0 && dy>0){
+    // show loop to last with a softer resistance, then snap prev on release
+    target=startTranslate+dy*.62;
+  }
+  if(current===total-1 && dy<0){
+    target=startTranslate+dy*.62;
+  }
+  setTranslate(target,false);
+}
+function endDrag(){
+  if(!isDragging)return;
+  isDragging=false;
+  phone.classList.remove("dragging");
+
+  const dy=currentTranslate-startTranslate;
+  const projected=currentTranslate + velocity*180;
+  let target=current;
+
+  if(Math.abs(dy)>vh()*0.22 || Math.abs(velocity)>0.65){
+    if(dy<0) target=current+1;
+    else target=current-1;
+  }else{
+    target=nearestIndex(projected);
+  }
+  snapTo(target);
+}
+
+document.addEventListener("touchstart",e=>{
+  startDrag(e.touches[0].clientY,e.touches[0].clientX);
+},{passive:true});
+document.addEventListener("touchmove",e=>{
+  moveDrag(e.touches[0].clientY,e.touches[0].clientX);
+},{passive:true});
+document.addEventListener("touchend",endDrag,{passive:true});
+
+let mouseDown=false;
+document.addEventListener("mousedown",e=>{mouseDown=true;startDrag(e.clientY,e.clientX)});
+document.addEventListener("mousemove",e=>{if(mouseDown)moveDrag(e.clientY,e.clientX)});
+document.addEventListener("mouseup",()=>{if(mouseDown){mouseDown=false;endDrag()}});
+
+document.addEventListener("wheel",e=>{
+  if(Math.abs(e.deltaY)>18)step(e.deltaY>0?1:-1);
+},{passive:true});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown")step(1);
+  if(e.key==="ArrowUp")step(-1);
+});
+
+setInterval(()=>{
+  seconds++;
+  let h=String(Math.floor(seconds/3600)).padStart(2,"0"),
+      m=String(Math.floor((seconds%3600)/60)).padStart(2,"0"),
+      s=String(seconds%60).padStart(2,"0");
+  const timer=document.getElementById("timer");
+  if(timer){
+    timer.textContent=`${h}:${m}:${s}`;
+    document.getElementById("dist").textContent=(seconds*.0034).toFixed(2).replace(".",",");
+    document.getElementById("cal").textContent=Math.floor(seconds*.68);
+  }
+},1000);
+
+window.addEventListener("resize",()=>{
+  fixScreenHeights();
+  snapTo(current);
+});
+fixScreenHeights();
+setTranslate(0,false);
+</script>
+</body></html>
